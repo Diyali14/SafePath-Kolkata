@@ -1,0 +1,89 @@
+spring:
+  application:
+    name: safepath-kolkata
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:local}
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:${DB_PORT:5433}/safepath_kolkata}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      idle-timeout: 30000
+      max-lifetime: 1800000
+      connection-timeout: 20000
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: false
+        jdbc:
+          batch_size: 25
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    locations: classpath:db/migration
+  cache:
+    type: caffeine
+    cache-names:
+      - geocoding-search
+      - geocoding-reverse
+      - routes
+      - safety-zones
+    caffeine:
+      spec: maximumSize=1000,expireAfterWrite=60m
+
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-message: always
+    include-binding-errors: always
+
+# SafePath Kolkata Application Configurations
+safepath:
+  security:
+    jwt:
+      secret: ${JWT_SECRET:SafePathKolkataSuperSecretKeyForJwtAuthenticationMustBeAtLeast256BitsLong2026!}
+      access-token-expiration-ms: ${JWT_ACCESS_EXPIRATION_MS:900000} # 15 minutes
+      refresh-token-expiration-ms: ${JWT_REFRESH_EXPIRATION_MS:604800000} # 7 days
+    rate-limit:
+      auth-requests-per-minute: ${AUTH_RATE_LIMIT_PER_MIN:20}
+  admin:
+    initial-email: ${INITIAL_ADMIN_EMAIL:admin@safepathkolkata.org}
+    initial-password: ${INITIAL_ADMIN_PASSWORD:Admin@SafePath2026}
+    initial-name: ${INITIAL_ADMIN_NAME:SafePath SuperAdmin}
+    initial-phone: ${INITIAL_ADMIN_PHONE:+919830000000}
+  geocoding:
+    provider: ${GEOCODING_PROVIDER:nominatim}
+    nominatim:
+      base-url: ${NOMINATIM_BASE_URL:https://nominatim.openstreetmap.org}
+      user-agent: "${NOMINATIM_USER_AGENT:SafePathKolkata/1.0 (contact support@safepathkolkata.org)}"
+      connect-timeout-ms: 5000
+      read-timeout-ms: 5000
+  routing:
+    provider: ${ROUTING_PROVIDER:osrm}
+    osrm:
+      base-url: ${OSRM_BASE_URL:https://router.project-osrm.org}
+      connect-timeout-ms: 5000
+      read-timeout-ms: 8000
+  safety:
+    scoring:
+      ml:
+        enabled: ${ML_SAFETY_SCORING_ENABLED:false} # Disabled by default for Phase 1
+        fastapi-url: ${FASTAPI_ML_URL:http://localhost:8000}
+        connect-timeout-ms: ${FASTAPI_CONNECT_TIMEOUT_MS:3000}
+        read-timeout-ms: ${FASTAPI_READ_TIMEOUT_MS:5000}
+  storage:
+    local-dir: ${STORAGE_LOCAL_DIR:./uploads}
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui/index.html
+    operations-sorter: method
+    tags-sorter: alpha

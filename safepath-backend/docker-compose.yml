@@ -1,0 +1,56 @@
+services:
+  safepath-db:
+    image: postgis/postgis:16-3.4
+    container_name: safepath-postgres-postgis
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: safepath_kolkata
+      POSTGRES_USER: ${DB_USERNAME:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-postgres} -d safepath_kolkata"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  safepath-backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: safepath-spring-backend
+    restart: unless-stopped
+    depends_on:
+      safepath-db:
+        condition: service_healthy
+    ports:
+      - "${SERVER_PORT:-8080}:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      DB_URL: jdbc:postgresql://safepath-db:5432/safepath_kolkata
+      DB_USERNAME: ${DB_USERNAME:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-postgres}
+      JWT_SECRET: ${JWT_SECRET:-SafePathKolkataSuperSecretKeyForJwtAuthenticationMustBeAtLeast256BitsLong2026!}
+      JWT_ACCESS_EXPIRATION_MS: ${JWT_ACCESS_EXPIRATION_MS:-900000}
+      JWT_REFRESH_EXPIRATION_MS: ${JWT_REFRESH_EXPIRATION_MS:-604800000}
+      INITIAL_ADMIN_EMAIL: ${INITIAL_ADMIN_EMAIL:-admin@safepathkolkata.org}
+      INITIAL_ADMIN_PASSWORD: ${INITIAL_ADMIN_PASSWORD:-Admin@SafePath2026}
+      INITIAL_ADMIN_NAME: ${INITIAL_ADMIN_NAME:-SafePath SuperAdmin}
+      INITIAL_ADMIN_PHONE: ${INITIAL_ADMIN_PHONE:-+919830000000}
+      NOMINATIM_BASE_URL: ${NOMINATIM_BASE_URL:-https://nominatim.openstreetmap.org}
+      NOMINATIM_USER_AGENT: ${NOMINATIM_USER_AGENT:-SafePathKolkata/1.0}
+      OSRM_BASE_URL: ${OSRM_BASE_URL:-https://router.project-osrm.org}
+      ML_SAFETY_SCORING_ENABLED: ${ML_SAFETY_SCORING_ENABLED:-false}
+      FASTAPI_ML_URL: ${FASTAPI_ML_URL:-http://localhost:8000}
+      STORAGE_LOCAL_DIR: /app/uploads
+    volumes:
+      - uploads_data:/app/uploads
+
+volumes:
+  postgres_data:
+    driver: local
+  uploads_data:
+    driver: local
