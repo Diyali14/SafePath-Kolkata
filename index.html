@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SafePath Kolkata - Women's Safety Navigation Dashboard</title>
+  <meta name="description" content="SafePath Kolkata - Women's Safety Navigation Dashboard offering context-aware safe routing, emergency SOS assistance, community safety reporting, and well-lit corridor navigation for Kolkata.">
+  <meta name="theme-color" content="#0a192f">
+
+  <!-- Google Fonts: Inter & Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+  <!-- Leaflet CSS (CDN) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+
+  <!-- SafePath Web Styles -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Layout Container -->
+  <div class="app-layout">
+
+    <!-- Mobile Header Bar -->
+    <header class="mobile-navbar">
+      <button id="mobile-menu-toggle" class="icon-btn" aria-label="Toggle Navigation Menu">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+      <div class="mobile-brand">
+        <i class="fa-solid fa-shield-heart brand-icon"></i>
+        <span>SafePath Kolkata</span>
+      </div>
+      <button class="mobile-sos-trigger-btn btn-danger" id="mobile-sos-btn" aria-label="Quick SOS Panic Button">
+        <i class="fa-solid fa-triangle-exclamation"></i> SOS
+      </button>
+    </header>
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-wrapper">
+          <div class="brand-logo">
+            <i class="fa-solid fa-shield-heart"></i>
+          </div>
+          <div class="brand-text">
+            <h2>SafePath</h2>
+            <span class="city-tag">Kolkata • Safety Nav</span>
+          </div>
+        </div>
+        <button id="sidebar-close-btn" class="sidebar-close-btn icon-btn" aria-label="Close Sidebar">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Live Network Status Indicator -->
+      <div class="network-status-card">
+        <div class="status-indicator-dot online"></div>
+        <div class="status-meta">
+          <span class="status-title">Kolkata Safety Network</span>
+          <span class="status-subtitle">Active Corridor Monitoring</span>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="sidebar-nav">
+        <div class="nav-category">MAIN NAVIGATION</div>
+        <ul class="nav-list">
+          <li class="nav-item">
+            <button class="nav-link active" data-tab="nav-tab">
+              <i class="fa-solid fa-map-location-dot"></i>
+              <span>Route Navigation</span>
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link" data-tab="incidents-tab">
+              <i class="fa-solid fa-triangle-exclamation"></i>
+              <span>Community Reports</span>
+              <span class="nav-badge" id="incident-count-badge">4</span>
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link" data-tab="contacts-tab">
+              <i class="fa-solid fa-user-shield"></i>
+              <span>Emergency Contacts</span>
+              <span class="nav-badge count-badge" id="contact-count-badge">3</span>
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link" data-tab="sos-tab">
+              <i class="fa-solid fa-bullhorn"></i>
+              <span>SOS Safety Center</span>
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link" data-tab="history-tab">
+              <i class="fa-solid fa-clock-rotate-left"></i>
+              <span>Route History</span>
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link" data-tab="profile-tab">
+              <i class="fa-solid fa-user-gear"></i>
+              <span>My Profile &amp; Settings</span>
+            </button>
+          </li>
+        </ul>
+      </nav>
+
+      <!-- Sidebar Footer -->
+      <div class="sidebar-footer">
+        <div class="helpline-card">
+          <div class="helpline-icon">
+            <i class="fa-solid fa-phone-volume"></i>
+          </div>
+          <div class="helpline-info">
+            <span class="helpline-label">Kolkata Women Helpline</span>
+            <a href="tel:1090" class="helpline-number">1090 / 112</a>
+          </div>
+        </div>
+        <p class="sidebar-disclaimer">
+          SafePath Kolkata • Women's Safety Navigation Initiative. For emergency police assistance, dial 1090 or 112.
+        </p>
+      </div>
+    </aside>
+
+    <!-- Sidebar Overlay for Mobile -->
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+    <!-- Main Content Area -->
+    <div class="main-wrapper">
+
+      <!-- Top Dashboard Header -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="desktop-menu-toggle" class="icon-btn desktop-only" aria-label="Toggle Sidebar Compact Mode">
+            <i class="fa-solid fa-bars-staggered"></i>
+          </button>
+          <div class="breadcrumb">
+            <span class="breadcrumb-root">Dashboard</span>
+            <i class="fa-solid fa-angle-right"></i>
+            <span class="breadcrumb-current" id="active-tab-title">Route Navigation</span>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <!-- Real-Time Safety Context -->
+          <div class="safety-context-pill" id="live-time-indicator">
+            <i class="fa-regular fa-clock"></i>
+            <span id="current-kolkata-time">--:-- Kolkata</span>
+          </div>
+
+          <!-- Prominent SOS Panic Button -->
+          <button class="topbar-sos-btn btn-danger" id="header-sos-btn" title="Trigger Emergency SOS Dialog">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <span>SOS PANIC</span>
+          </button>
+
+          <!-- User Mini Avatar -->
+          <div class="topbar-user" id="topbar-user-trigger" title="My Profile">
+            <div class="user-avatar-small" id="topbar-user-initials">RM</div>
+            <div class="user-meta desktop-only">
+              <span class="user-name" id="topbar-user-name">Riya Mukherjee</span>
+              <span class="user-role">Verified Profile</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Dynamic Content Views -->
+      <main class="content-body">
+
+        <!-- =================================================================== -->
+        <!-- VIEW 1: ROUTE NAVIGATION (DASHBOARD & MAP) -->
+        <!-- =================================================================== -->
+        <section id="nav-tab" class="view-section active">
+          <div class="nav-view-grid">
+
+            <!-- Left Control Panel: Route Planner & Directions -->
+            <div class="route-panel-container">
+
+              <!-- Route Planning Card -->
+              <div class="dashboard-card route-planner-card">
+                <div class="card-header">
+                  <div class="card-title">
+                    <i class="fa-solid fa-diamond-turn-right text-teal"></i>
+                    <h3>Plan Safe Journey</h3>
+                  </div>
+                  <span class="badge-verified"><i class="fa-solid fa-route"></i> Safe Corridor</span>
+                </div>
+
+                <!-- Safe Routing Advisory -->
+                <div class="alert-notice notice-info">
+                  <i class="fa-solid fa-shield-halved text-teal"></i>
+                  <p>
+                    <strong>Safe Corridor Routing:</strong> Prioritizes well-lit arterial avenues, Kolkata Police assistance booths, and major transit hubs to minimize night transit risk.
+                  </p>
+                </div>
+
+                <!-- Route Input Form -->
+                <form id="route-form" class="route-form" onsubmit="return false;">
+                  <!-- Source Input -->
+                  <div class="form-group route-input-group">
+                    <label for="route-source">
+                      <span class="marker-dot source-dot"></span>
+                      Source (Starting Point)
+                    </label>
+                    <div class="input-with-actions">
+                      <input 
+                        type="text" 
+                        id="route-source" 
+                        class="form-control" 
+                        placeholder="e.g. Howrah Railway Station or click map" 
+                        required 
+                        autocomplete="off"
+                      >
+                      <button type="button" class="btn-input-action" id="btn-use-source-loc" title="Locate to Current Point">
+                        <i class="fa-solid fa-crosshairs"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Quick Landmark Chips for Source -->
+                  <div class="quick-chips-wrapper">
+                    <span class="chips-label">Quick:</span>
+                    <button type="button" class="chip-btn" data-target="source" data-name="Howrah Railway Station" data-lat="22.5839" data-lng="88.3426">Howrah</button>
+                    <button type="button" class="chip-btn" data-target="source" data-name="Esplanade (Dharmatala)" data-lat="22.5647" data-lng="88.3517">Esplanade</button>
+                    <button type="button" class="chip-btn" data-target="source" data-name="Sealdah Railway Station" data-lat="22.5674" data-lng="88.3712">Sealdah</button>
+                    <button type="button" class="chip-btn" data-target="source" data-name="Park Street" data-lat="22.5511" data-lng="88.3524">Park St</button>
+                  </div>
+
+                  <!-- Swap Button -->
+                  <div class="swap-divider">
+                    <hr>
+                    <button type="button" id="btn-swap-locations" class="btn-swap" title="Swap Source and Destination">
+                      <i class="fa-solid fa-arrow-down-up-across-line"></i>
+                    </button>
+                    <hr>
+                  </div>
+
+                  <!-- Destination Input -->
+                  <div class="form-group route-input-group">
+                    <label for="route-destination">
+                      <span class="marker-dot dest-dot"></span>
+                      Destination (End Point)
+                    </label>
+                    <div class="input-with-actions">
+                      <input 
+                        type="text" 
+                        id="route-destination" 
+                        class="form-control" 
+                        placeholder="e.g. Salt Lake Sector V or click map" 
+                        required 
+                        autocomplete="off"
+                      >
+                      <button type="button" class="btn-input-action" id="btn-pick-dest-map" title="Click destination on map">
+                        <i class="fa-solid fa-map-pin"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Quick Landmark Chips for Destination -->
+                  <div class="quick-chips-wrapper">
+                    <span class="chips-label">Quick:</span>
+                    <button type="button" class="chip-btn" data-target="dest" data-name="Salt Lake Sector V" data-lat="22.5735" data-lng="88.4331">Sector V</button>
+                    <button type="button" class="chip-btn" data-target="dest" data-name="Victoria Memorial" data-lat="22.5448" data-lng="88.3426">Victoria</button>
+                    <button type="button" class="chip-btn" data-target="dest" data-name="Jadavpur University" data-lat="22.4989" data-lng="88.3714">Jadavpur</button>
+                    <button type="button" class="chip-btn" data-target="dest" data-name="Kolkata Airport (CCU)" data-lat="22.6547" data-lng="88.4467">Airport</button>
+                  </div>
+
+                  <!-- Route Preference Selector -->
+                  <div class="form-group preference-section">
+                    <label class="section-label">Routing Preference</label>
+                    <div class="preference-toggle-grid">
+                      <label class="pref-option">
+                        <input type="radio" name="route-preference" value="SAFEST" checked>
+                        <div class="pref-card pref-safest">
+                          <div class="pref-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                          <div class="pref-text">
+                            <strong>SAFEST</strong>
+                            <span>Well-lit arterial &amp; police corridors</span>
+                          </div>
+                          <span class="pref-tag">Recommended</span>
+                        </div>
+                      </label>
+
+                      <label class="pref-option">
+                        <input type="radio" name="route-preference" value="FASTEST">
+                        <div class="pref-card pref-fastest">
+                          <div class="pref-icon"><i class="fa-solid fa-bolt"></i></div>
+                          <div class="pref-text">
+                            <strong>FASTEST</strong>
+                            <span>Shortest travel time via flyovers</span>
+                          </div>
+                        </div>
+                      </label>
+
+                      <label class="pref-option">
+                        <input type="radio" name="route-preference" value="SHORTEST">
+                        <div class="pref-card pref-shortest">
+                          <div class="pref-icon"><i class="fa-solid fa-ruler"></i></div>
+                          <div class="pref-text">
+                            <strong>SHORTEST</strong>
+                            <span>Minimum geometric distance</span>
+                          </div>
+                        </div>
+                      </label>
+                    </div>
+                  </div>
+
+                  <!-- Action Buttons -->
+                  <div class="route-btn-row">
+                    <button type="submit" id="btn-calculate-route" class="btn btn-primary btn-block">
+                      <i class="fa-solid fa-route"></i> Calculate Route
+                    </button>
+                    <button type="button" id="btn-clear-route" class="btn btn-outline" title="Reset Inputs and Map">
+                      <i class="fa-solid fa-rotate-left"></i> Reset
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Route Details & Directions Card (Displayed after calculation) -->
+              <div id="route-results-card" class="dashboard-card route-results-card hidden">
+                <div class="card-header">
+                  <div class="card-title">
+                    <i class="fa-solid fa-chart-simple text-teal"></i>
+                    <h3>Route Details</h3>
+                  </div>
+                  <span id="route-mode-badge" class="badge-pref badge-pref-safest">SAFEST</span>
+                </div>
+
+                <!-- Route Metrics Grid -->
+                <div class="metrics-grid">
+                  <div class="metric-item">
+                    <span class="metric-label">Estimated Distance</span>
+                    <span class="metric-value" id="metric-distance">-- km</span>
+                  </div>
+                  <div class="metric-item">
+                    <span class="metric-label">Est. Duration</span>
+                    <span class="metric-value" id="metric-duration">-- mins</span>
+                  </div>
+                  <div class="metric-item">
+                    <span class="metric-label">Corridor Safety Score</span>
+                    <span class="metric-value text-teal" id="metric-safety-score">--/100</span>
+                  </div>
+                  <div class="metric-item">
+                    <span class="metric-label">Police Kiosks on Route</span>
+                    <span class="metric-value" id="metric-police-count">--</span>
+                  </div>
+                </div>
+
+                <!-- Route Safety Factor Details -->
+                <div class="safety-factors-panel">
+                  <h4><i class="fa-solid fa-shield-check"></i> Safety Factors &amp; Infrastructure</h4>
+                  <div class="factor-row">
+                    <span>Street Lighting Index:</span>
+                    <div class="progress-bar-wrap">
+                      <div class="progress-bar bg-teal" id="bar-lighting" style="width: 85%;"></div>
+                    </div>
+                    <span id="val-lighting">High (85%)</span>
+                  </div>
+                  <div class="factor-row">
+                    <span>Monitored Arterial Road Ratio:</span>
+                    <div class="progress-bar-wrap">
+                      <div class="progress-bar bg-blue" id="bar-arterial" style="width: 90%;"></div>
+                    </div>
+                    <span id="val-arterial">90% Major Avenues</span>
+                  </div>
+                  <p class="source-disclosure" id="route-data-source-note">
+                    <i class="fa-solid fa-circle-info"></i> Route geometry mapped via OpenStreetMap OSRM. Safety indicators assessed based on arterial road lighting and Kolkata Police post proximity.
+                  </p>
+                </div>
+
+                <!-- Turn by Turn Directions -->
+                <div class="directions-section">
+                  <div class="directions-header">
+                    <h4><i class="fa-solid fa-signs-post"></i> Step-by-Step Directions</h4>
+                    <span class="badge-counter" id="steps-count">0 steps</span>
+                  </div>
+                  <ol class="directions-list" id="directions-list">
+                    <!-- Injected by JavaScript -->
+                  </ol>
+                </div>
+
+                <!-- Actions: Bookmark & Share -->
+                <div class="route-action-buttons">
+                  <button type="button" class="btn btn-outline btn-sm" id="btn-share-trip">
+                    <i class="fa-solid fa-share-nodes"></i> Share Live Trip
+                  </button>
+                  <button type="button" class="btn btn-outline btn-sm" id="btn-save-route-fav">
+                    <i class="fa-regular fa-star"></i> Bookmark Route
+                  </button>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Right Panel: Interactive Leaflet Map -->
+            <div class="map-container-wrapper">
+              <div id="map" class="leaflet-map-canvas" aria-label="Interactive Map of Kolkata"></div>
+
+              <!-- Map Overlay Filter Controls -->
+              <div class="map-floating-controls">
+                <div class="map-control-card">
+                  <span class="control-card-title">Map Layers</span>
+                  <label class="layer-toggle">
+                    <input type="checkbox" id="layer-police-booths" checked>
+                    <span><i class="fa-solid fa-building-shield text-blue"></i> Police Stations &amp; Booths</span>
+                  </label>
+                  <label class="layer-toggle">
+                    <input type="checkbox" id="layer-incidents" checked>
+                    <span><i class="fa-solid fa-triangle-exclamation text-amber"></i> Community Hazards</span>
+                  </label>
+                  <label class="layer-toggle">
+                    <input type="checkbox" id="layer-safe-zones" checked>
+                    <span><i class="fa-solid fa-person-shelter text-teal"></i> 24x7 Safe Transit Hubs</span>
+                  </label>
+                </div>
+
+                <!-- Quick Recenter Map -->
+                <button class="map-floating-btn" id="btn-recenter-kolkata" title="Recenter Map on Central Kolkata">
+                  <i class="fa-solid fa-location-crosshairs"></i> Center Kolkata
+                </button>
+              </div>
+
+              <!-- Map Legend -->
+              <div class="map-legend-card">
+                <div class="legend-header">Legend</div>
+                <div class="legend-items">
+                  <div class="legend-item"><span class="legend-line route-safest-line"></span> Safest Route</div>
+                  <div class="legend-item"><span class="legend-line route-fastest-line"></span> Fastest Route</div>
+                  <div class="legend-item"><span class="legend-line route-shortest-line"></span> Shortest Route</div>
+                  <div class="legend-item"><span class="legend-dot dot-police"></span> Police Post</div>
+                  <div class="legend-item"><span class="legend-dot dot-incident"></span> Hazard/Report</div>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+        </section>
+
+
+        <!-- =================================================================== -->
+        <!-- VIEW 2: COMMUNITY INCIDENT REPORTS -->
+        <!-- =================================================================== -->
+        <section id="incidents-tab" class="view-section">
+          <div class="section-container">
+            <div class="section-heading-row">
+              <div>
+                <h2>Community Safety Reports</h2>
+                <p class="section-subtitle">Local safety observations, dark spots, and road hazards reported across Kolkata.</p>
+              </div>
+              <button class="btn btn-primary" id="btn-open-report-modal">
+                <i class="fa-solid fa-plus"></i> Report Safety Hazard
+              </button>
+            </div>
+
+            <!-- Community Safety Advisory Notice -->
+            <div class="alert-notice notice-info">
+              <i class="fa-solid fa-circle-info"></i>
+              <p>
+                <strong>Community Safety Notice:</strong> These reports reflect observations contributed by local commuters. In an emergency or active distress situation, contact Kolkata Police immediately on <strong>100</strong> or <strong>112</strong>.
+              </p>
+            </div>
+
+            <!-- Filter Bar -->
+            <div class="filter-bar">
+              <span class="filter-label"><i class="fa-solid fa-filter"></i> Filter by Type:</span>
+              <div class="filter-pills" id="incident-filter-pills">
+                <button class="filter-pill active" data-filter="ALL">All Reports</button>
+                <button class="filter-pill" data-filter="LIGHTING">Poor Lighting / Dark Spot</button>
+                <button class="filter-pill" data-filter="HARASSMENT">Harassment / Eve Teasing</button>
+                <button class="filter-pill" data-filter="DESERTED">Deserted / Isolated Stretch</button>
+                <button class="filter-pill" data-filter="OBSTRUCTION">Road / Sidewalk Hazard</button>
+              </div>
+            </div>
+
+            <!-- Incident Cards Grid -->
+            <div class="incidents-grid" id="incidents-grid-list">
+              <!-- Dynamically populated by app.js -->
+            </div>
+          </div>
+        </section>
+
+
+        <!-- =================================================================== -->
+        <!-- VIEW 3: EMERGENCY CONTACTS -->
+        <!-- =================================================================== -->
+        <section id="contacts-tab" class="view-section">
+          <div class="section-container">
+            <div class="section-heading-row">
+              <div>
+                <h2>Emergency Contacts Circle</h2>
+                <p class="section-subtitle">Manage trusted guardians, family members, and friends alerted during an emergency.</p>
+              </div>
+              <button class="btn btn-primary" id="btn-open-add-contact">
+                <i class="fa-solid fa-user-plus"></i> Add Trusted Contact
+              </button>
+            </div>
+
+            <!-- Info Notice -->
+            <div class="alert-notice notice-info">
+              <i class="fa-solid fa-user-shield text-teal"></i>
+              <p>
+                <strong>Emergency Circle:</strong> During an emergency alert, your trusted contacts are prioritized for immediate location broadcasts and automated notifications.
+              </p>
+            </div>
+
+            <!-- Contacts Cards Grid -->
+            <div class="contacts-grid" id="contacts-grid-list">
+              <!-- Injected by app.js -->
+            </div>
+
+            <!-- Contact Protocol Card -->
+            <div class="dashboard-card contacts-guide-card">
+              <div class="card-title">
+                <i class="fa-solid fa-bell-concierge text-teal"></i>
+                <h3>How Emergency Notification Works in SafePath</h3>
+              </div>
+              <div class="protocol-steps-grid">
+                <div class="protocol-step">
+                  <div class="step-num">1</div>
+                  <h4>Activation</h4>
+                  <p>When SOS Panic is confirmed, an emergency priority broadcast is triggered with your live Kolkata coordinates.</p>
+                </div>
+                <div class="protocol-step">
+                  <div class="step-num">2</div>
+                  <h4>Instant Notification</h4>
+                  <p>Your registered emergency circle receives your urgent alert notification with live location coordinates.</p>
+                </div>
+                <div class="protocol-step">
+                  <div class="step-num">3</div>
+                  <h4>Police Assistance Proximity</h4>
+                  <p>Direct contact and proximity links to the nearest Kolkata Police post and control room are surfaced instantly.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+
+        <!-- =================================================================== -->
+        <!-- VIEW 4: SOS SAFETY CENTER -->
+        <!-- =================================================================== -->
+        <section id="sos-tab" class="view-section">
+          <div class="section-container">
+            <!-- 24/7 Emergency Response Banner -->
+            <div class="critical-disclaimer-banner">
+              <div class="disclaimer-badge">24/7 EMERGENCY RESPONSE</div>
+              <h2>Emergency Assistance &amp; SOS Center</h2>
+              <p>
+                In an immediate crisis or danger in Kolkata, connect directly with Kolkata Police and official emergency services via the direct helpline dials below, or activate the emergency alert broadcast.
+              </p>
+              <div class="emergency-dials-row">
+                <a href="tel:1090" class="btn-dial-direct"><i class="fa-solid fa-phone"></i> Dial 1090 (Women Helpline)</a>
+                <a href="tel:112" class="btn-dial-direct"><i class="fa-solid fa-phone"></i> Dial 112 (National Emergency)</a>
+                <a href="tel:100" class="btn-dial-direct"><i class="fa-solid fa-phone"></i> Dial 100 (Police Control)</a>
+              </div>
+            </div>
+
+            <!-- Big SOS Trigger Card -->
+            <div class="dashboard-card sos-card">
+              <div class="sos-trigger-box">
+                <button type="button" class="sos-big-button" id="main-sos-big-trigger" aria-label="Trigger SafePath Emergency SOS">
+                  <span class="sos-ring-pulse"></span>
+                  <span class="sos-button-core">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    <span class="sos-text">SOS</span>
+                    <span class="sos-subtext">PRESS FOR HELP</span>
+                  </span>
+                </button>
+                <div class="sos-instructions">
+                  <h3>One-Touch Emergency Activation</h3>
+                  <p>Clicking the SOS button initiates a 5-second countdown to prevent accidental alerts, followed by emergency contact broadcasts and high-priority alert mode.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Kolkata Official Directory Grid -->
+            <div class="dashboard-card">
+              <div class="card-header">
+                <div class="card-title">
+                  <i class="fa-solid fa-building-shield text-blue"></i>
+                  <h3>Kolkata Police &amp; Emergency Helplines</h3>
+                </div>
+                <span class="badge-verified">Verified Numbers</span>
+              </div>
+              <div class="helplines-grid">
+                <div class="helpline-box">
+                  <div class="box-icon"><i class="fa-solid fa-person-shelter"></i></div>
+                  <div class="box-content">
+                    <h4>Women's Helpline (West Bengal)</h4>
+                    <p class="box-num">1090</p>
+                    <span class="box-desc">24x7 dedicated emergency distress line</span>
+                  </div>
+                </div>
+                <div class="helpline-box">
+                  <div class="box-icon"><i class="fa-solid fa-shield"></i></div>
+                  <div class="box-content">
+                    <h4>National Emergency Service</h4>
+                    <p class="box-num">112</p>
+                    <span class="box-desc">Unified Police, Fire, and Ambulance</span>
+                  </div>
+                </div>
+                <div class="helpline-box">
+                  <div class="box-icon"><i class="fa-solid fa-truck-medical"></i></div>
+                  <div class="box-content">
+                    <h4>Kolkata Police Central Control (Lalbazar)</h4>
+                    <p class="box-num">033-2214-3230</p>
+                    <span class="box-desc">Headquarters 24x7 Police Control Room</span>
+                  </div>
+                </div>
+                <div class="helpline-box">
+                  <div class="box-icon"><i class="fa-solid fa-hand-holding-hand"></i></div>
+                  <div class="box-content">
+                    <h4>Women In Distress Helpline</h4>
+                    <p class="box-num">1091</p>
+                    <span class="box-desc">Kolkata Police dedicated women assistance</span>
+                  </div>
+                </div>
+                <div class="helpline-box">
+                  <div class="box-icon"><i class="fa-solid fa-ambulance"></i></div>
+                  <div class="box-content">
+                    <h4>Government Medical Ambulance</h4>
+                    <p class="box-num">102</p>
+                    <span class="box-desc">Direct emergency medical ambulance service</span>
+                  </div>
+                </div>
+                <div class="helpline-box">
+                  <div class="box-icon"><i class="fa-solid fa-train-subway"></i></div>
+                  <div class="box-content">
+                    <h4>Kolkata Metro Railway Security</h4>
+                    <p class="box-num">182</p>
+                    <span class="box-desc">On-platform &amp; in-transit passenger safety</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Safety Guidelines Card -->
+            <div class="dashboard-card safety-guidelines-card">
+              <div class="card-title">
+                <i class="fa-solid fa-book-bookmark text-teal"></i>
+                <h3>Night Transit &amp; Safety Protocols in Kolkata</h3>
+              </div>
+              <ul class="safety-tips-list">
+                <li><i class="fa-solid fa-check text-teal"></i> Prefer major arterial roads: EM Bypass, AJC Bose Road, Central Avenue, and Maa Flyover.</li>
+                <li><i class="fa-solid fa-check text-teal"></i> Keep trusted contacts updated when boarding yellow cabs or app-based rides past 10:00 PM.</li>
+                <li><i class="fa-solid fa-check text-teal"></i> If you suspect you are being followed, move toward the nearest 24/7 Kolkata Police Kiosk or well-lit Metro Station.</li>
+                <li><i class="fa-solid fa-check text-teal"></i> Store local police station direct contact numbers alongside 112.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+
+        <!-- =================================================================== -->
+        <!-- VIEW 5: ROUTE HISTORY -->
+        <!-- =================================================================== -->
+        <section id="history-tab" class="view-section">
+          <div class="section-container">
+            <div class="section-heading-row">
+              <div>
+                <h2>Recent Route History</h2>
+                <p class="section-subtitle">Previously planned journeys saved for quick reference and route replay.</p>
+              </div>
+              <button class="btn btn-outline" id="btn-clear-all-history">
+                <i class="fa-solid fa-trash-can"></i> Clear History
+              </button>
+            </div>
+
+            <!-- Recent Journeys Notice -->
+            <div class="alert-notice notice-info">
+              <i class="fa-solid fa-clock-rotate-left text-teal"></i>
+              <p>
+                <strong>Recent Journeys:</strong> View and reload previously searched safe corridors and travel routes across Kolkata.
+              </p>
+            </div>
+
+            <!-- History List Container -->
+            <div class="history-list" id="history-list-container">
+              <!-- Injected by app.js -->
+            </div>
+          </div>
+        </section>
+
+
+        <!-- =================================================================== -->
+        <!-- VIEW 6: MY PROFILE & SETTINGS -->
+        <!-- =================================================================== -->
+        <section id="profile-tab" class="view-section">
+          <div class="section-container">
+            <div class="section-heading-row">
+              <div>
+                <h2>My Profile &amp; Preferences</h2>
+                <p class="section-subtitle">Manage your personal details, travel safety preferences, and emergency account configuration.</p>
+              </div>
+            </div>
+
+            <div class="profile-layout-grid">
+              <!-- Left Column: User Card & Health Info -->
+              <div class="profile-left-col">
+                <div class="dashboard-card profile-user-card">
+                  <div class="profile-hero">
+                    <div class="profile-avatar-large" id="profile-avatar-display">RM</div>
+                    <h3 id="profile-display-name">Riya Mukherjee</h3>
+                    <span class="profile-residence" id="profile-display-residence"><i class="fa-solid fa-location-dot"></i> Salt Lake, Sector III, Kolkata</span>
+                    <span class="badge-verified"><i class="fa-solid fa-shield-check"></i> Verified Profile</span>
+                  </div>
+
+                  <div class="profile-data-list">
+                    <div class="data-row">
+                      <span class="data-key"><i class="fa-solid fa-phone"></i> Phone:</span>
+                      <span class="data-val" id="profile-display-phone">+91 98301 44556</span>
+                    </div>
+                    <div class="data-row">
+                      <span class="data-key"><i class="fa-solid fa-envelope"></i> Email:</span>
+                      <span class="data-val" id="profile-display-email">riya.mukherjee@safepath.kolkata.org</span>
+                    </div>
+                    <div class="data-row">
+                      <span class="data-key"><i class="fa-solid fa-droplet"></i> Blood Group:</span>
+                      <span class="data-val text-crimson font-bold" id="profile-display-blood">B+ (Positive)</span>
+                    </div>
+                    <div class="data-row">
+                      <span class="data-key"><i class="fa-solid fa-heart-pulse"></i> Medical Notes:</span>
+                      <span class="data-val" id="profile-display-medical">Asthmatic (Carries inhaler)</span>
+                    </div>
+                  </div>
+
+                  <div class="profile-edit-btn-wrap">
+                    <button type="button" class="btn btn-outline btn-block btn-sm" id="btn-open-edit-profile">
+                      <i class="fa-solid fa-user-pen"></i> Edit Profile Information
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Account Quick Stats Card -->
+                <div class="dashboard-card profile-stats-card">
+                  <div class="card-title">
+                    <i class="fa-solid fa-chart-pie text-teal"></i>
+                    <h3>Activity Overview</h3>
+                  </div>
+                  <div class="profile-stats-grid">
+                    <div class="profile-stat-box">
+                      <span class="stat-number" id="profile-stat-contacts">3</span>
+                      <span class="stat-label">Trusted Contacts</span>
+                    </div>
+                    <div class="profile-stat-box">
+                      <span class="stat-number" id="profile-stat-routes">2</span>
+                      <span class="stat-label">Saved Routes</span>
+                    </div>
+                    <div class="profile-stat-box">
+                      <span class="stat-number" id="profile-stat-reports">4</span>
+                      <span class="stat-label">Safety Reports</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Column: Settings & App Info -->
+              <div class="profile-right-col">
+                <!-- Safety Navigation Preferences Form -->
+                <div class="dashboard-card">
+                  <div class="card-title">
+                    <i class="fa-solid fa-sliders text-teal"></i>
+                    <h3>Travel Safety &amp; Navigation Preferences</h3>
+                  </div>
+                  <form id="preferences-form" class="preferences-form" onsubmit="return false;">
+                    <div class="pref-switch-row">
+                      <div class="switch-meta">
+                        <strong>Auto-Prioritize Well-Lit Corridors</strong>
+                        <span>Favor arterial roads with street lamp coverage after 8:00 PM</span>
+                      </div>
+                      <label class="switch-control">
+                        <input type="checkbox" id="pref-auto-lighting" checked>
+                        <span class="slider"></span>
+                      </label>
+                    </div>
+
+                    <div class="pref-switch-row">
+                      <div class="switch-meta">
+                        <strong>Police Booth Proximity Weight</strong>
+                        <span>Keep routes within 500m of Kolkata Police checkpoints</span>
+                      </div>
+                      <label class="switch-control">
+                        <input type="checkbox" id="pref-police-weight" checked>
+                        <span class="slider"></span>
+                      </label>
+                    </div>
+
+                    <div class="pref-switch-row">
+                      <div class="switch-meta">
+                        <strong>Audio Warning in SOS Countdown</strong>
+                        <span>Play audible warning tones during emergency countdown</span>
+                      </div>
+                      <label class="switch-control">
+                        <input type="checkbox" id="pref-audio-siren" checked>
+                        <span class="slider"></span>
+                      </label>
+                    </div>
+
+                    <div class="pref-switch-row">
+                      <div class="switch-meta">
+                        <strong>Night Travel Check-in Alerts</strong>
+                        <span>Prompt trusted contacts when reaching destination after 9:30 PM</span>
+                      </div>
+                      <label class="switch-control">
+                        <input type="checkbox" id="pref-night-alert" checked>
+                        <span class="slider"></span>
+                      </label>
+                    </div>
+
+                    <div class="form-btn-row">
+                      <button type="button" class="btn btn-primary btn-sm" id="btn-save-preferences">
+                        <i class="fa-solid fa-check"></i> Save Preferences
+                      </button>
+                    </div>
+                  </form>
+                </div>
+
+                <!-- Privacy & Emergency Circle Card -->
+                <div class="dashboard-card">
+                  <div class="card-title">
+                    <i class="fa-solid fa-shield-halved text-blue"></i>
+                    <h3>Privacy &amp; Emergency Security</h3>
+                  </div>
+                  <div class="privacy-items-list">
+                    <div class="privacy-item">
+                      <div class="privacy-icon"><i class="fa-solid fa-location-crosshairs text-teal"></i></div>
+                      <div class="privacy-info">
+                        <strong>Location Access</strong>
+                        <span>Location services active for route tracking and nearby safety booths.</span>
+                      </div>
+                      <span class="badge-status badge-online">Active</span>
+                    </div>
+
+                    <div class="privacy-item">
+                      <div class="privacy-icon"><i class="fa-solid fa-user-shield text-blue"></i></div>
+                      <div class="privacy-info">
+                        <strong>Emergency Circle Integration</strong>
+                        <span id="privacy-circle-desc">3 trusted contacts registered to receive emergency alerts.</span>
+                      </div>
+                      <button type="button" class="btn btn-outline btn-sm" id="btn-profile-manage-contacts">
+                        Manage
+                      </button>
+                    </div>
+
+                    <div class="privacy-item">
+                      <div class="privacy-icon"><i class="fa-solid fa-lock text-slate"></i></div>
+                      <div class="privacy-info">
+                        <strong>Data Protection &amp; Device Storage</strong>
+                        <span>Personal information and trip history are safely encrypted on this device.</span>
+                      </div>
+                      <span class="badge-status badge-online">Protected</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Application Information Card -->
+                <div class="dashboard-card app-info-card">
+                  <div class="card-title">
+                    <i class="fa-solid fa-circle-info text-teal"></i>
+                    <h3>About SafePath Kolkata</h3>
+                  </div>
+                  <div class="app-info-content">
+                    <p>
+                      <strong>SafePath Kolkata</strong> is a specialized women's safety navigation platform designed to provide context-aware, well-lit route recommendations and rapid emergency response assistance throughout the Kolkata metropolitan region.
+                    </p>
+                    <div class="app-meta-row">
+                      <div>
+                        <span class="app-meta-label">Version</span>
+                        <span class="app-meta-val">SafePath v2.4 (Kolkata Edition)</span>
+                      </div>
+                      <div>
+                        <span class="app-meta-label">Jurisdiction</span>
+                        <span class="app-meta-val">Kolkata &amp; Bidhannagar Police Areas</span>
+                      </div>
+                      <div>
+                        <span class="app-meta-label">Emergency Helplines</span>
+                        <span class="app-meta-val">1090 (Women) / 112 (National)</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+    </div>
+  </div>
+
+
+  <!-- ===================================================================== -->
+  <!-- MODALS -->
+  <!-- ===================================================================== -->
+
+  <!-- Modal 1: Submit Incident Report -->
+  <div class="modal-backdrop hidden" id="incident-modal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div class="modal-title">
+          <i class="fa-solid fa-triangle-exclamation text-amber"></i>
+          <h3>Report Safety Hazard in Kolkata</h3>
+        </div>
+        <button class="modal-close-btn" id="btn-close-incident-modal" aria-label="Close dialog">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="incident-form" class="modal-form" onsubmit="return false;">
+        <div class="alert-notice notice-info">
+          <i class="fa-solid fa-circle-info"></i>
+          <p>Your report will be pinned to the Kolkata safety map to alert other commuters.</p>
+        </div>
+
+        <div class="form-group">
+          <label for="incident-type">Incident / Hazard Type <span class="required">*</span></label>
+          <select id="incident-type" class="form-control" required>
+            <option value="">Select hazard category...</option>
+            <option value="LIGHTING">Poor Street Lighting / Dark Corridor</option>
+            <option value="HARASSMENT">Harassment / Catcalling / Eve Teasing</option>
+            <option value="DESERTED">Isolated / Deserted Stretch Post-Night</option>
+            <option value="OBSTRUCTION">Broken Sidewalk / Road Obstruction</option>
+            <option value="SUSPICIOUS">Suspicious Congregation / Unsafe Corner</option>
+            <option value="OTHER">Other Safety Concern</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="incident-location-name">Kolkata Location / Landmark <span class="required">*</span></label>
+          <input 
+            type="text" 
+            id="incident-location-name" 
+            class="form-control" 
+            placeholder="e.g. Near Sealdah Flyover south ramp or Park Street metro" 
+            required
+          >
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="incident-severity">Severity Level <span class="required">*</span></label>
+            <select id="incident-severity" class="form-control" required>
+              <option value="LOW">Low (Awareness only)</option>
+              <option value="MEDIUM" selected>Medium (Caution advised)</option>
+              <option value="HIGH">High (Avoid area / Alert)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="incident-time">Time Observed</label>
+            <input type="text" id="incident-time" class="form-control" placeholder="e.g. 10:30 PM today">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="incident-desc">Description &amp; Context <span class="required">*</span></label>
+          <textarea 
+            id="incident-desc" 
+            class="form-control" 
+            rows="3" 
+            placeholder="Describe what makes this spot unsafe (e.g., 4 broken streetlights, deserted lane, open liquor shop nearby)..." 
+            required
+          ></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" id="btn-cancel-incident-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btn-submit-incident">
+            <i class="fa-solid fa-paper-plane"></i> Submit Safety Report
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- Modal 2: Add / Edit Emergency Contact -->
+  <div class="modal-backdrop hidden" id="contact-modal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div class="modal-title">
+          <i class="fa-solid fa-user-shield text-teal"></i>
+          <h3 id="contact-modal-title">Add Emergency Contact</h3>
+        </div>
+        <button class="modal-close-btn" id="btn-close-contact-modal" aria-label="Close dialog">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="contact-form" class="modal-form" onsubmit="return false;">
+        <input type="hidden" id="contact-edit-id" value="">
+
+        <div class="form-group">
+          <label for="contact-name">Contact Full Name <span class="required">*</span></label>
+          <input type="text" id="contact-name" class="form-control" placeholder="e.g. Sunita Mukherjee" required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="contact-relationship">Relationship <span class="required">*</span></label>
+            <select id="contact-relationship" class="form-control" required>
+              <option value="Mother">Mother</option>
+              <option value="Father">Father</option>
+              <option value="Sister">Sister</option>
+              <option value="Brother">Brother</option>
+              <option value="Spouse/Partner">Spouse / Partner</option>
+              <option value="Friend/Colleague">Friend / Colleague</option>
+              <option value="Guardian">Guardian</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="contact-phone">Phone Number <span class="required">*</span></label>
+            <input type="tel" id="contact-phone" class="form-control" placeholder="e.g. +91 98301 22345" required>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" id="btn-cancel-contact-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btn-save-contact">
+            <i class="fa-solid fa-floppy-disk"></i> Save Contact
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- Modal 3: Edit Profile Information -->
+  <div class="modal-backdrop hidden" id="profile-edit-modal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div class="modal-title">
+          <i class="fa-solid fa-user-pen text-teal"></i>
+          <h3>Edit Profile Information</h3>
+        </div>
+        <button class="modal-close-btn" id="btn-close-profile-modal" aria-label="Close dialog">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="profile-edit-form" class="modal-form" onsubmit="return false;">
+        <div class="form-group">
+          <label for="edit-profile-name">Full Name <span class="required">*</span></label>
+          <input type="text" id="edit-profile-name" class="form-control" required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="edit-profile-phone">Phone Number <span class="required">*</span></label>
+            <input type="tel" id="edit-profile-phone" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label for="edit-profile-email">Email Address <span class="required">*</span></label>
+            <input type="email" id="edit-profile-email" class="form-control" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="edit-profile-residence">Neighborhood / Area (Kolkata) <span class="required">*</span></label>
+          <input type="text" id="edit-profile-residence" class="form-control" placeholder="e.g. Salt Lake, Sector III, Kolkata" required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="edit-profile-blood">Blood Group</label>
+            <select id="edit-profile-blood" class="form-control">
+              <option value="A+">A+</option>
+              <option value="A-">A-</option>
+              <option value="B+" selected>B+</option>
+              <option value="B-">B-</option>
+              <option value="O+">O+</option>
+              <option value="O-">O-</option>
+              <option value="AB+">AB+</option>
+              <option value="AB-">AB-</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="edit-profile-medical">Emergency Medical Note</label>
+            <input type="text" id="edit-profile-medical" class="form-control" placeholder="e.g. Asthmatic (Carries inhaler)">
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" id="btn-cancel-profile-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btn-save-profile">
+            <i class="fa-solid fa-check"></i> Save Profile Details
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- Modal 4: SOS Confirmation Countdown Dialog -->
+  <div class="modal-backdrop hidden" id="sos-confirm-modal">
+    <div class="modal-dialog modal-sos">
+      <div class="sos-modal-content">
+        <div class="sos-modal-icon pulsing-red">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+
+        <div class="sos-alert-badge">EMERGENCY DISPATCH</div>
+        <h2>Emergency Alert Countdown</h2>
+        <p class="sos-prompt">
+          Broadcasting emergency alert with your live Kolkata coordinates to your <strong>trusted circle</strong> and signaling nearest emergency assistance.
+        </p>
+
+        <!-- Big Countdown Number -->
+        <div class="countdown-circle">
+          <span class="countdown-number" id="sos-countdown-timer">5</span>
+          <span class="countdown-unit">seconds</span>
+        </div>
+
+        <p class="sos-cancel-tip">Press Cancel below immediately if triggered accidentally.</p>
+
+        <div class="sos-action-row">
+          <button type="button" class="btn btn-outline btn-lg" id="btn-cancel-sos">
+            <i class="fa-solid fa-xmark"></i> CANCEL ALERT
+          </button>
+          <button type="button" class="btn btn-danger btn-lg" id="btn-immediate-sos">
+            <i class="fa-solid fa-bolt"></i> TRIGGER NOW
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Modal 5: SOS Active State Broadcast Screen -->
+  <div class="modal-dialog-wrapper modal-backdrop hidden" id="sos-active-modal">
+    <div class="modal-dialog modal-sos-active">
+      <div class="sos-active-header">
+        <div class="sos-active-indicator pulsing-red">
+          <i class="fa-solid fa-tower-broadcast"></i>
+        </div>
+        <div>
+          <h2>EMERGENCY ALERT ACTIVE</h2>
+          <span class="active-badge">Kolkata GPS Location Beacon Transmitting</span>
+        </div>
+      </div>
+
+      <div class="alert-notice notice-danger">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <p>Emergency notification broadcast initiated. In life-threatening emergencies, connect directly with Kolkata Police using the instant call buttons below.</p>
+      </div>
+
+      <div class="broadcast-log-box">
+        <h4>Alert Dispatch Log:</h4>
+        <ul class="broadcast-stream" id="sos-broadcast-stream">
+          <!-- Injected dynamically -->
+        </ul>
+      </div>
+
+      <div class="sos-direct-helplines">
+        <h4>Official Direct Contacts:</h4>
+        <div class="sos-helpline-links">
+          <a href="tel:1090" class="btn btn-danger btn-sm"><i class="fa-solid fa-phone"></i> Call 1090 (Women Helpline)</a>
+          <a href="tel:112" class="btn btn-danger btn-sm"><i class="fa-solid fa-phone"></i> Call 112 (National Emergency)</a>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-block" id="btn-deactivate-sos">
+          <i class="fa-solid fa-shield-check"></i> Deactivate Alert &amp; Return
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Leaflet JS (CDN) -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+  <!-- SafePath Web Application Logic -->
+  <script src="app.js"></script>
+</body>
+</html>
